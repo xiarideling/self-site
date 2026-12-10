@@ -11,6 +11,7 @@ site/
 ├── index.html              首页
 ├── agents.html             01 · 试用过的 Agent
 ├── mlp.html                02 · MLP 实验室
+├── game.html               03 · 博弈 AI
 ├── 404.html                找不到页面时的兜底
 ├── assets/
 │   ├── favicon.svg
@@ -22,7 +23,10 @@ site/
 │       ├── agents.js       清单渲染 + 分类筛选
 │       ├── mlp-engine.js   MLP 引擎：前向 / 反向 / SGD·Momentum·Adam / L2
 │       ├── mlp-lab.js      实验台：控件、训练循环、四块画布
-│       └── handcalc.js     给猫开罐头 2→3→1 单样本手算
+│       ├── handcalc.js     给猫开罐头 2→3→1 单样本手算
+│       ├── game-engine.js  井字棋 + 极小极大 / α-β 搜索
+│       ├── game-lab.js     棋盘对局、统计、两种算法对比
+│       └── game-tree.js    9 个叶子的示意树，逐帧演示剪枝
 └── .nojekyll               让 GitHub Pages 跳过 Jekyll
 ```
 
@@ -88,6 +92,15 @@ var state = {
 ```
 
 MLP 页地址后面加 `#train`，打开时会先跑 700 步并继续训练，方便直接分享训练后的状态。
+
+### 博弈 AI 页
+
+`assets/js/game-tree.js` 顶部的 `STEPS` 数组就是那棵示意树的 7 个讲解步骤，
+改文案只要动 `text` 字段；`LEAVES` 里的数字（A 3,12,8 / B 2,4,6 / C 14,5,2）是叶子分值，
+改动后剪枝演示的结论会跟着变，注意同步改 `STEPS` 里的解说。
+
+想换棋盘大小或换成别的棋，改 `game-engine.js` 的 `LINES` 和 `winner()` 即可，
+`search()` 本身是通用的极小极大，不依赖井字棋。
 
 ## 本地预览
 
