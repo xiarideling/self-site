@@ -1002,6 +1002,7 @@ details.fold[open] { padding-bottom: 1rem; }
 .board {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
   gap: 8px;
   width: min(360px, 100%);
   aspect-ratio: 1;
@@ -1013,6 +1014,9 @@ details.fold[open] { padding-bottom: 1rem; }
   border-radius: 14px;
   display: grid;
   place-items: center;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   font-family: var(--mono);
   font-size: clamp(1.6rem, 5vw, 2.4rem);
   font-weight: 600;
