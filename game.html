@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fdf8f1" />
+  <title>博弈 AI · 夏日の苓</title>
+  <meta name="description" content="极小极大搜索与 Alpha-Beta 剪枝：跟一个不会输的井字棋 AI 下一盘，看它脑子里那棵树怎么被剪掉。" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><img class="brand-avatar" src="assets/img/avatar.jpg" alt="" data-avatar />夏日の苓</a>
+      <div class="nav-links">
+        <a class="nav-link" href="agents.html">试用过的 Agent</a>
+        <a class="nav-link" href="mlp.html">MLP 实验室</a>
+        <a class="nav-link" href="game.html">博弈 AI</a>
+        <a class="nav-link" href="index.html#about">关于</a>
+      </div>
+      <button class="icon-btn" data-theme-toggle type="button" aria-label="切换主题">☾</button>
+    </div>
+  </nav>
+
+  <main>
+    <header class="wrap section-sm" style="padding-top:3.6rem">
+      <div class="eyebrow reveal">03 / 博弈 AI</div>
+      <h1 class="reveal" style="font-size:clamp(2rem,4.4vw,3rem)">两个人，一棵树</h1>
+      <p class="lead reveal">
+        井字棋小到可以穷举，所以它是一块很好的试验田：AI 每一步都在脑子里长出整棵树，
+        把「我会赢吗」算到底，再挑一步走。下面这盘你赢不了——但你可以看着它算。
+      </p>
+    </header>
+
+    <!-- ============ 对局 ============ -->
+    <section class="wrap" style="padding-top:1.6rem">
+      <div class="lab">
+        <div class="lab-col">
+          <div class="panel">
+            <div class="panel-title">对局设置</div>
+
+            <div class="ctrl">
+              <div class="ctrl-label"><span>谁先走</span></div>
+              <select id="ctlFirst">
+                <option value="human" selected>我先（X）</option>
+                <option value="ai">AI 先（O）</option>
+              </select>
+            </div>
+
+            <div class="ctrl">
+              <div class="ctrl-label"><span>剪枝</span><b id="pruneState">开</b></div>
+              <select id="ctlPrune">
+                <option value="on" selected>开启（Alpha-Beta）</option>
+                <option value="off">关闭（纯极小极大）</option>
+              </select>
+              <p class="small dim" style="margin:.45rem 0 0">关掉之后 AI 一样聪明，只是算得慢——正好用来看剪枝省了多少。</p>
+            </div>
+
+            <div class="btn-row" style="margin-top:1.2rem">
+              <button class="btn primary" id="btnReset">重新开局</button>
+              <button class="btn" id="btnCompare">对比两种搜索</button>
+            </div>
+
+            <p class="small dim" style="margin-top:1rem">
+              井字棋在双方都不犯错时必和。所以别指望赢，试试能不能逼平。
+            </p>
+          </div>
+        </div>
+
+        <div class="lab-col">
+          <div class="panel">
+            <div class="panel-title"><span>棋盘</span><span class="mono" style="font-size:.66rem">你 X　AI O</span></div>
+            <div class="board-wrap">
+              <div class="board" id="board" role="grid" aria-label="井字棋棋盘"></div>
+              <div class="turn-line" id="turnLine">轮到你了</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-col side">
+          <div class="panel">
+            <div class="panel-title">AI 上一步在算什么</div>
+            <div class="stats">
+              <div class="stat"><div class="k">访问节点</div><div class="v" id="stNodes">—</div></div>
+              <div class="stat"><div class="k">剪掉分支</div><div class="v" id="stCut">—</div></div>
+              <div class="stat"><div class="k">用时</div><div class="v" id="stMs">—</div></div>
+              <div class="stat"><div class="k">局面评分</div><div class="v" id="stScore">—</div></div>
+            </div>
+            <p class="small dim" style="margin:.8rem 0 0">
+              评分以 AI 视角：正数表示它觉得自己占优，+9 左右就是快赢了。
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">同一局面，两种算法</div>
+            <div class="cmp" id="cmpBox">
+              <div class="cmp-row"><span>剪枝开</span><span class="bar"><i id="barOn"></i></span><span class="num" id="numOn">—</span></div>
+              <div class="cmp-row slow"><span>剪枝关</span><span class="bar"><i id="barOff"></i></span><span class="num" id="numOff">—</span></div>
+            </div>
+            <p class="small dim" id="cmpNote" style="margin:.7rem 0 0">点「对比两种搜索」，拿当前局面各跑一遍。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 树 ============ -->
+    <section class="wrap section">
+      <div class="eyebrow reveal">03.1 / 一棵很小的树</div>
+      <h2 class="reveal">剪枝到底剪掉了什么</h2>
+      <p class="lead reveal">
+        下面是一棵只有 9 个叶子的树。根节点要挑最大的，它的三个孩子要挑最小的。
+        按顺序算，看清楚 α 和 β 是怎么把「反正也赢不了」的分支提前扔掉的。
+      </p>
+
+      <div class="panel reveal" style="margin-top:1.6rem">
+        <div class="tree-stage"><canvas id="treeCanvas"></canvas></div>
+        <div class="tree-caption" id="treeCaption">点「下一步」开始。</div>
+        <div class="btn-row" style="margin-top:.9rem">
+          <button class="btn primary" id="treeNext">下一步</button>
+          <button class="btn ghost" id="treeReset">重来</button>
+        </div>
+      </div>
+
+      <div class="cards4 reveal" style="margin-top:1rem">
+        <div class="panel">
+          <h3 style="font-size:1rem">α 和 β 是什么</h3>
+          <p class="small">α 是「我（max）已经保证能拿到的分」，β 是「对方（min）已经保证能压到的分」。一旦 β ≤ α，这一支就不可能改变结果了。</p>
+        </div>
+        <div class="panel">
+          <h3 style="font-size:1rem">为什么剪了也不出错</h3>
+          <p class="small">被剪掉的分支，无论算出什么数，都会被上面某一层的「已确定值」挡掉。剪枝只是少算废棋，不是投机。</p>
+        </div>
+        <div class="panel">
+          <h3 style="font-size:1rem">顺序决定省多少</h3>
+          <p class="small">先试最像好棋的走法，剪得最狠。同样的算法，走法顺序换一下，节点数能差好几倍。</p>
+        </div>
+        <div class="panel">
+          <h3 style="font-size:1rem">围棋为什么难</h3>
+          <p class="small">19×19 的棋盘上这棵树大到算不完，所以 AlphaGo 用网络先猜「哪些走法值得看」，再用蒙特卡洛树搜索把计算集中在少数分支上。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 代码 ============ -->
+    <section class="wrap section">
+      <div class="eyebrow reveal">03.2 / 实现</div>
+      <h2 class="reveal">完整搜索，不到 40 行</h2>
+      <p class="lead reveal">
+        页面上这盘棋用的就是这段代码，跑在 <code class="mono small">assets/js/game-engine.js</code> 里。
+      </p>
+
+      <div class="code-wrap reveal" style="margin-top:1.4rem">
+        <div class="code-tabs" role="tablist">
+          <button class="code-tab" role="tab" data-code="minimax" aria-selected="true">极小极大</button>
+          <button class="code-tab" role="tab" data-code="prune">加上 α-β</button>
+          <button class="code-tab" role="tab" data-code="score">评分与选择</button>
+        </div>
+        <pre class="code-body" id="codeBody"></pre>
+      </div>
+
+      <details class="fold reveal" style="margin-top:1rem">
+        <summary>为什么评分里要带 depth？</summary>
+        <p class="small">
+          同样是赢，三步之内赢比拖到第八步才赢更好；同样是输，晚一点输说明对方赢得更费劲，
+          也给自己留了更多犯错空间。所以赢记 <code>10 − depth</code>，输记 <code>depth − 10</code>，
+          这样搜索会偏向「快点赢、慢点输」。
+        </p>
+      </details>
+
+      <details class="fold reveal" style="margin-top:.6rem">
+        <summary>井字棋能穷举，真实棋类怎么办</summary>
+        <p class="small">
+          井字棋的搜索树只有 55 万个节点，跑一遍几十毫秒。国际象棋大概 10<sup>47</sup> 种局面，
+          围棋更夸张——所以真实系统从不「算到底」，而是三步并用：深度限制 + 局面评估函数、
+          α-β 剪枝、以及把好走法排在前面的启发式（围棋里就是策略网络）。算不完的树，
+          只能靠「猜得准」来补。
+        </p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>别往下翻了，你已经发现了最底下的我了哦~</div>
+      <div><a href="agents.html">Agents</a> · <a href="mlp.html">MLP Lab</a> · <a href="game.html">博弈 AI</a></div>
+    </div>
+  </footer>
+
+  <script src="assets/js/site.js"></script>
+  <script src="assets/js/game-engine.js"></script>
+  <script src="assets/js/game-lab.js"></script>
+  <script src="assets/js/game-tree.js"></script>
+</body>
+</html>
