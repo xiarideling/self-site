@@ -16,6 +16,7 @@
       <div class="nav-links">
         <a class="nav-link" href="agents.html">试用过的 Agent</a>
         <a class="nav-link" href="mlp.html">MLP 实验室</a>
+        <a class="nav-link" href="game.html">博弈 AI</a>
         <a class="nav-link" href="#about">关于</a>
       </div>
       <button class="icon-btn" data-theme-toggle type="button" aria-label="切换主题">☀</button>
@@ -33,8 +34,8 @@
       </div>
       <h1 class="reveal">我用过很多 <em>Agent</em>，<br />也想亲手拆开一台 <em>会学习的机器</em>。</h1>
       <p class="lead reveal">
-        不放简历。左边记我试过的 Agent——哪些真的帮上忙，哪些只是看起来很忙；
-        右边是一台能拧旋钮的小网络，你能看着它从乱猜，慢慢学会把两类点分开。
+        不放简历。这里有三样东西：我试过的 Agent——哪些真帮上忙，哪些只是看起来很忙；
+        一台能拧旋钮的小网络，看着它从乱猜学会分类；还有一盘井字棋，你赢不了，但可以看它怎么算。
       </p>
 
       <div class="hero-meta reveal">
@@ -56,6 +57,12 @@
           <p>从零实现的多层感知机：改层数、学习率、激活函数，看决策边界和参数怎么一步步变。</p>
           <div class="entry-arrow">→ 动手训练</div>
         </a>
+        <a class="entry reveal" href="game.html">
+          <div class="entry-kicker">03 / Game AI</div>
+          <h3>博弈 AI</h3>
+          <p>跟一个不会输的井字棋 AI 下盘棋，顺便看它脑子里那棵树是怎么被剪掉一半的。</p>
+          <div class="entry-arrow">→ 下一盘</div>
+        </a>
       </div>
     </section>
 
@@ -64,19 +71,19 @@
       <h2 class="reveal">关于这个站</h2>
       <p class="reveal">
         这是一个纯静态的小站，没有数据库、没有登录，所有交互都在浏览器里跑。
-        MLP 那一页没有任何机器学习库——矩阵乘法、反向传播、优化器都是手写的 JavaScript，
+        MLP 和博弈那两页都没有用现成的机器学习库——反向传播、优化器、极小极大搜索都是手写的 JavaScript，
         所以你看到的每一个数字，都是当场算出来的。
       </p>
       <p class="reveal">
         为什么要自己做一遍？因为调包能跑通，但说不清为什么能跑通。把梯度推导、参数更新、
-        学习率的影响做成能看见的东西，比读十篇教程都直接。
+        搜索树被剪掉的那一枝做成能看见的东西，比读十篇教程都直接。
       </p>
 
       <div class="rows reveal">
         <div class="row">
           <div class="when">现在</div>
-          <div class="what"><strong>MLP 实验室</strong><span>正在补：多层网络的梯度消失演示</span></div>
-          <div class="where">mlp.html</div>
+          <div class="what"><strong>博弈 AI</strong><span>新加的一页：跟 AI 下井字棋，看它怎么剪枝</span></div>
+          <div class="where">game.html</div>
         </div>
         <div class="row">
           <div class="when">2026.11</div>
@@ -95,7 +102,7 @@
   <footer class="footer">
     <div class="footer-inner">
       <div>别往下翻了，你已经发现了最底下的我了哦~</div>
-      <div><a href="agents.html">Agents</a> · <a href="mlp.html">MLP Lab</a></div>
+      <div><a href="agents.html">Agents</a> · <a href="mlp.html">MLP Lab</a> · <a href="game.html">博弈 AI</a></div>
     </div>
   </footer>
 
