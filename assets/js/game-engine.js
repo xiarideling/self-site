@@ -89,19 +89,19 @@
     var aiPlayer = ai;
     var bestValue = -Infinity;
     var bestMoves = [];
-    var alpha = -Infinity, beta = Infinity;
     var scores = [];
 
+    // 每个候选走法都用完整窗口 (-∞, +∞) 算一遍，拿到精确分值。
+    // 如果像纯搜索那样在根节点收窄 α，失败低的分支会返回一个"上界"，
+    // 看起来和当前最好的一样大，就会被误当成同分走法随机选中——这就是 AI 会输的原因。
     for (var i = 0; i < rootMoves.length; i++) {
       board[rootMoves[i]] = aiPlayer;
-      var v = walk(board, other(aiPlayer), 1, alpha, beta);
+      var v = walk(board, other(aiPlayer), 1, -Infinity, Infinity);
       board[rootMoves[i]] = 0;
       scores.push({ move: rootMoves[i], value: v });
 
       if (v > bestValue) { bestValue = v; bestMoves = [rootMoves[i]]; }
       else if (v === bestValue) bestMoves.push(rootMoves[i]);
-
-      if (prune && bestValue > alpha) alpha = bestValue;
     }
 
     var t1 = (typeof performance !== "undefined" ? performance.now() : Date.now());
