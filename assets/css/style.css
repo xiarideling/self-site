@@ -296,13 +296,9 @@ code, pre, .mono { font-family: var(--mono); }
 /* 入口卡片 */
 .entries {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1rem;
   margin-top: 2.6rem;
-}
-
-@media (max-width: 1000px) {
-  .entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .entry {
@@ -1094,3 +1090,225 @@ details.fold[open] { padding-bottom: 1rem; }
 
 .tree-caption b { color: var(--cyan); }
 .tree-caption .cut { color: var(--red); }
+
+/* ---------- 马尔可夫鱼 ---------- */
+textarea {
+  width: 100%;
+  min-height: 112px;
+  resize: vertical;
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  outline: none;
+}
+
+textarea:focus { border-color: var(--cyan); }
+
+.tank-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  min-height: 230px;
+  padding: 0.4rem 0 0.2rem;
+}
+
+.tank-stage .fish {
+  width: 112px;
+  flex: none;
+  margin-top: 2.4rem;
+  animation: fish-swim 5s ease-in-out infinite;
+}
+
+@keyframes fish-swim {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(9px) translateY(-6px); }
+}
+
+.fish-body {
+  transition: transform 0.25s ease;
+  transform-origin: 80px 45px;
+}
+
+.fish.is-thinking .fish-body { transform: scale(1.05); }
+
+.speech {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 5.4rem;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px 16px 16px 4px;
+  background: var(--panel-2);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+}
+
+.speech::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 1.5rem;
+  width: 12px;
+  height: 12px;
+  background: var(--panel-2);
+  border-left: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  transform: rotate(45deg);
+}
+
+.cand-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+
+.cand {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr 3.2rem;
+  gap: 0.5rem;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
+.cand .tok {
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cand .bar {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.cand .bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--cyan);
+  transition: width 0.2s ease;
+}
+
+.cand .pct { text-align: right; color: var(--muted); }
+.cand.chosen .tok { color: var(--amber); font-weight: 600; }
+.cand.chosen .bar i { background: var(--amber); }
+
+@media (max-width: 760px) {
+  .tank-stage { flex-direction: column; align-items: stretch; }
+  .tank-stage .fish { margin: 0 auto; width: 96px; }
+  .speech::before { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tank-stage .fish { animation: none; }
+}
+
+/* ---------- 马尔可夫鱼 · 原理正文 ---------- */
+.prose { max-width: 860px; }
+.prose h3 { font-size: 1.16rem; margin: 2.2rem 0 0.6rem; }
+.prose h3:first-child { margin-top: 0; }
+.prose p { color: var(--text-2); line-height: 1.85; margin-bottom: 1rem; }
+.prose ul, .prose ol { color: var(--text-2); padding-left: 1.3rem; margin: 0 0 1rem; }
+.prose li { margin-bottom: 0.35rem; line-height: 1.8; }
+.prose b { color: var(--text); }
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.05rem 0.35rem;
+  color: var(--text);
+  white-space: nowrap;
+}
+.prose table.matrix td, .prose table.matrix th {
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.prose .scroll-x { margin: 0.8rem 0 1rem; }
+
+.formula {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  line-height: 1.9;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cyan);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  margin: 0.8rem 0 1rem;
+  overflow-x: auto;
+  color: var(--text);
+}
+
+.token-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.7rem 0 1rem;
+}
+
+.token-strip span {
+  font-family: var(--mono);
+  padding: 0.22rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+
+.token-strip span.ctx {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: var(--cyan-dim);
+}
+
+.token-strip span.pick {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: var(--amber-dim);
+}
+
+.gloss {
+  display: grid;
+  grid-template-columns: 8.6rem 1fr;
+  gap: 0.55rem 1rem;
+  margin: 0.8rem 0 0;
+}
+
+.gloss dt {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--cyan);
+  line-height: 1.8;
+}
+
+.gloss dd {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+@media (max-width: 600px) {
+  .gloss { grid-template-columns: 1fr; }
+  .gloss dd { margin-bottom: 0.5rem; }
+}
