@@ -7,7 +7,7 @@
   <title>夏日の苓 · 个人站</title>
   <meta name="description" content="一个长期更新的个人站：试用过的 AI Agent，以及亲手拆开的神经网络。" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/css/style.css?v=5" />
+  <link rel="stylesheet" href="assets/css/style.css?v=7" />
 </head>
 <body>
   <nav class="nav">
@@ -17,6 +17,7 @@
         <a class="nav-link" href="agents.html">试用过的 Agent</a>
         <a class="nav-link" href="mlp.html">MLP 实验室</a>
         <a class="nav-link" href="game.html">博弈 AI</a>
+        <a class="nav-link" href="fish.html">马尔可夫鱼</a>
         <a class="nav-link" href="#about">关于</a>
       </div>
       <button class="icon-btn" data-theme-toggle type="button" aria-label="切换主题">☀</button>
@@ -34,12 +35,13 @@
       </div>
       <h1 class="reveal">我用过很多 <em>Agent</em>，<br />也想亲手拆开一台 <em>会学习的机器</em>。</h1>
       <p class="lead reveal">
-        不放简历。这里有三样东西：我试过的 Agent——哪些真帮上忙，哪些只是看起来很忙；
-        一台能拧旋钮的小网络，看着它从乱猜学会分类；还有一盘井字棋，你赢不了，但可以看它怎么算。
+        不放简历。这里现在有四样东西：我试过的 Agent——哪些真帮上忙，哪些只是看起来很忙；
+        一台能拧旋钮的小网络，看着它从乱猜学会分类；一盘你赢不了的井字棋；
+        还有一条刚学会说话、但只会数前面几个字的鱼。
       </p>
 
       <div class="hero-meta reveal">
-        <span>更新 <b>2026.11</b></span>
+        <span>更新 <b>2026.12</b></span>
         <span>纯静态 <b>· GitHub Pages</b></span>
         <span>无追踪 <b>· 无后端</b></span>
       </div>
@@ -63,6 +65,12 @@
           <p>跟一个不会输的井字棋 AI 下盘棋，顺便看它脑子里那棵树是怎么被剪掉一半的。</p>
           <div class="entry-arrow">→ 下一盘</div>
         </a>
+        <a class="entry reveal" href="fish.html">
+          <div class="entry-kicker">04 / Markov Fish</div>
+          <h3>马尔可夫鱼</h3>
+          <p>喂它一段文字，它数一数前面几个字后面常接什么，然后一个字一个字往外蹦。</p>
+          <div class="entry-arrow">→ 喂它说话</div>
+        </a>
       </div>
     </section>
 
@@ -71,18 +79,24 @@
       <h2 class="reveal">关于这个站</h2>
       <p class="reveal">
         这是一个纯静态的小站，没有数据库、没有登录，所有交互都在浏览器里跑。
-        MLP 和博弈那两页都没有用现成的机器学习库——反向传播、优化器、极小极大搜索都是手写的 JavaScript，
-        所以你看到的每一个数字，都是当场算出来的。
+        MLP、博弈和马尔可夫鱼那几页都没有用现成的库——反向传播、优化器、极小极大搜索、
+        n-gram 统计都是手写的 JavaScript，所以你看到的每一个数字，都是当场算出来的。
       </p>
       <p class="reveal">
         为什么要自己做一遍？因为调包能跑通，但说不清为什么能跑通。把梯度推导、参数更新、
-        搜索树被剪掉的那一枝做成能看见的东西，比读十篇教程都直接。
+        搜索树被剪掉的那一枝、以及一句话的每个字是怎么被抽出来的，做成能看见的东西，
+        比读十篇教程都直接。
       </p>
 
       <div class="rows reveal">
         <div class="row">
           <div class="when">现在</div>
-          <div class="what"><strong>博弈 AI</strong><span>新加的一页：跟 AI 下井字棋，看它怎么剪枝</span></div>
+          <div class="what"><strong>马尔可夫鱼</strong><span>新加的一页：喂它一段字，它学会说话</span></div>
+          <div class="where">fish.html</div>
+        </div>
+        <div class="row">
+          <div class="when">2026.12</div>
+          <div class="what"><strong>博弈 AI</strong><span>井字棋 + 极小极大剪枝</span></div>
           <div class="where">game.html</div>
         </div>
         <div class="row">
@@ -102,7 +116,7 @@
   <footer class="footer">
     <div class="footer-inner">
       <div>别往下翻了，你已经发现了最底下的我了哦~</div>
-      <div><a href="agents.html">Agents</a> · <a href="mlp.html">MLP Lab</a> · <a href="game.html">博弈 AI</a></div>
+      <div><a href="agents.html">Agents</a> · <a href="mlp.html">MLP Lab</a> · <a href="game.html">博弈 AI</a> · <a href="fish.html">马尔可夫鱼</a></div>
     </div>
   </footer>
 
