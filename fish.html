@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fdf8f1" />
+  <title>教一条鱼说话 · 夏日の苓</title>
+  <meta name="description" content="喂一段文字给一条马尔可夫鱼：它只会数前面几个字后面通常接什么，然后按概率一个字一个字往外蹦。" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/css/style.css?v=7" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><img class="brand-avatar" src="assets/img/avatar.jpg" alt="" data-avatar />夏日の苓</a>
+      <div class="nav-links">
+        <a class="nav-link" href="agents.html">试用过的 Agent</a>
+        <a class="nav-link" href="mlp.html">MLP 实验室</a>
+        <a class="nav-link" href="game.html">博弈 AI</a>
+        <a class="nav-link" href="fish.html">马尔可夫鱼</a>
+        <a class="nav-link" href="index.html#about">关于</a>
+      </div>
+      <button class="icon-btn" data-theme-toggle type="button" aria-label="切换主题">☾</button>
+    </div>
+  </nav>
+
+  <main>
+    <header class="wrap section-sm" style="padding-top:3.6rem">
+      <div class="eyebrow reveal">04 / 马尔可夫鱼</div>
+      <h1 class="reveal" style="font-size:clamp(2rem,4.4vw,3rem)">教一条鱼说话</h1>
+      <p class="lead reveal">
+        喂它一段文字，它只会做一件简单的事：数一数前面几个字后面通常接什么，
+        然后按概率一个字一个字往外蹦。它不是大模型，没有理解，但你能看见“语言模型”最开始的样子。
+      </p>
+    </header>
+
+    <!-- ============ 鱼缸 ============ -->
+    <section class="wrap" style="padding-top:1.6rem">
+      <div class="lab">
+        <!-- 左：喂食 -->
+        <div class="lab-col">
+          <div class="panel">
+            <div class="panel-title">喂它一点文字</div>
+
+            <div class="ctrl">
+              <textarea id="corpus" spellcheck="false" placeholder="粘一段中文或英文进来……"></textarea>
+            </div>
+
+            <div class="btn-row" style="margin-top:.6rem">
+              <button class="btn" id="btnSample">换一段样例</button>
+              <button class="btn primary" id="btnTeach">教它</button>
+            </div>
+
+            <div class="ctrl" style="margin-top:1rem">
+              <div class="ctrl-label"><span>记忆长度（看前几个字）</span><b id="orderOut">3</b></div>
+              <input type="range" id="order" min="1" max="5" step="1" value="3" />
+              <p class="small dim" style="margin:.35rem 0 0">1 = 只会乱蹦；5 = 几乎照抄原文。</p>
+            </div>
+
+            <div class="ctrl">
+              <div class="ctrl-label"><span>温度</span><b id="tempOut">0.9</b></div>
+              <input type="range" id="temp" min="0" max="2" step="0.1" value="0.9" />
+              <p class="small dim" style="margin:.35rem 0 0">越大越敢胡说。</p>
+            </div>
+
+            <div class="ctrl">
+              <div class="ctrl-label"><span>说多长</span><b id="lenOut">80</b></div>
+              <input type="range" id="len" min="20" max="160" step="10" value="80" />
+            </div>
+
+            <div class="btn-row" style="margin-top:1rem">
+              <button class="btn primary" id="btnSpeak">让它说一句</button>
+            </div>
+
+            <p class="small dim" style="margin-top:.9rem">
+              它说的每个字，都是你自己这段文字里数出来的。
+            </p>
+          </div>
+        </div>
+
+        <!-- 中：鱼缸 -->
+        <div class="lab-col">
+          <div class="panel">
+            <div class="panel-title"><span>鱼缸</span><span class="mono" style="font-size:.66rem">它住在浏览器里</span></div>
+            <div class="tank-stage">
+              <svg class="fish" viewBox="0 0 160 90" aria-hidden="true">
+                <defs>
+                  <linearGradient id="fishGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#f7ab62" />
+                    <stop offset="1" stop-color="#e2603f" />
+                  </linearGradient>
+                </defs>
+                <g class="fish-body">
+                  <path d="M28 45 C44 16 92 16 118 45 C92 74 44 74 28 45 Z" fill="url(#fishGrad)" />
+                  <path d="M28 45 L4 26 Q14 45 4 64 Z" fill="#e2603f" />
+                  <path d="M62 20 Q76 8 92 20 Z" fill="#e88d55" />
+                  <path d="M64 70 Q78 82 94 70 Z" fill="#e88d55" />
+                  <circle cx="98" cy="39" r="4.2" fill="#3a2a1e" />
+                  <circle cx="99.4" cy="37.6" r="1.4" fill="#fff" />
+                  <path d="M118 45 Q130 54 144 49 Q132 45 144 39 Q130 38 118 45 Z" fill="#f7ab62" opacity=".85" />
+                </g>
+              </svg>
+              <div class="speech" id="speech">点「让它说一句」看看我会说什么。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：统计 + 它在想什么 -->
+        <div class="lab-col side">
+          <div class="panel">
+            <div class="panel-title">它学会了多少</div>
+            <div class="stats">
+              <div class="stat"><div class="k">字数</div><div class="v" id="stTokens">—</div></div>
+              <div class="stat"><div class="k">不同字</div><div class="v" id="stVocab">—</div></div>
+              <div class="stat"><div class="k">上下文</div><div class="v" id="stCtx">—</div></div>
+              <div class="stat"><div class="k">平均分叉</div><div class="v" id="stBranch">—</div></div>
+            </div>
+            <p class="small dim" id="stModel" style="margin:.7rem 0 0">3-gram</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">它刚才在想什么</div>
+            <p class="small dim" id="candCtx" style="margin:0">还没开口。</p>
+            <div class="cand-list" id="candBox"></div>
+            <p class="small dim" id="candChosen" style="margin:.6rem 0 0"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 原理 ============ -->
+    <section class="wrap section">
+      <div class="eyebrow reveal">04.1 / 原理</div>
+      <h2 class="reveal">一条鱼是怎么学会说话的</h2>
+      <p class="lead reveal">
+        把「预测下一个字」拆开，一共五件事：切 token、只记前 k 个、数次数、算概率、抽一个。
+        没有神经网络，也没有矩阵乘法——但它和今天的语言模型，用的是同一个问题设定。
+      </p>
+
+      <div class="prose reveal" style="margin-top:2rem">
+        <h3>1. 先切块：它看到的不是句子，是一串 token</h3>
+        <p>
+          在鱼眼里，文本没有“意思”，只有一个个排好的小方块。中文先按单字切，英文按单词切，
+          标点也单独占一个位置——这个步骤叫 tokenize（切词）。
+        </p>
+        <div class="token-strip" aria-hidden="true">
+          <span>我</span><span>家</span><span>门</span><span>口</span><span>住</span><span>着</span><span class="ctx">一</span><span class="ctx">只</span><span class="pick">橘</span><span>猫</span><span>。</span>
+        </div>
+        <p>
+          默认的橘猫样例切出来是 <b>226</b> 个 token，其中 <b>107</b> 种不同的字。
+          真正的语言模型也是先切 token，只不过它用的分词器更“聪明”（常见词一个 token、生僻字拆成几块），
+          但本质上还是把文字变成一串编号。
+        </p>
+
+        <h3>2. 马尔可夫假设：只记得前面 k 个</h3>
+        <p>
+          最理想的预测是看完整句话：<code>P(w_t | w₁ … w_{t-1})</code>。但“整句话”意味着要把所有可能的组合都数一遍，
+          数量会爆炸。于是这条鱼做了一个极端的简化——只保留前 k 个 token：
+        </p>
+        <div class="formula">P(w_t | w₁ … w_{t-1}) ≈ P(w_t | w_{t-k} … w_{t-1})</div>
+        <p>
+          这就是“马尔可夫”这个名字的由来：下一步只依赖“现在”（最近的 k 个），不再回头看更早的历史。
+          k=1 时通常叫 bigram（二元模型），k=2 时叫 trigram（三元模型），以此类推。
+          页面上那个“记忆长度”滑杆，调的就是这个 k。
+        </p>
+        <p>
+          代价很直接：看见“一只”的时候，k=2 的鱼只能猜后面接“橘猫”，看不到句子里更早出现的“公园里”。
+          长距离的照应、主题、逻辑，它一概不知道。
+        </p>
+
+        <h3>3. 数数：从语料里数出条件概率</h3>
+        <p>
+          训练就是一遍扫描：每读到第 t 个 token，就把它前面的 k 个 token 记作 key（上下文 h），
+          把第 t 个 token 记到“h 后面出现过什么”的次数里。读完，每个上下文都有一本小账本。
+        </p>
+        <div class="formula">P̂(w | h) = c(h, w) / c(h) = c(h, w) / Σ<sub>w′</sub> c(h, w′)</div>
+        <p>
+          用一句三词的语料举个例子：<code>猫爱鱼。猫爱鱼。猫吃鱼。</code> 把 k 设成 1，上下文 h = “猫”时：
+        </p>
+        <div class="scroll-x">
+          <table class="matrix">
+            <thead><tr><th>上下文 h</th><th>下一个 w</th><th>次数 c(h,w)</th><th>概率 P(w|h)</th></tr></thead>
+            <tbody>
+              <tr><td style="text-align:left">猫</td><td>爱</td><td>2</td><td class="hl">66.7%</td></tr>
+              <tr><td style="text-align:left">猫</td><td>吃</td><td>1</td><td class="hl">33.3%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          你看，所谓的“学”，就是统计。次数越多，估计越可靠；语料里没出现过的组合，次数是 0，
+          概率就是 0——这就引出了下一个问题。
+        </p>
+
+        <h3>4. 没见过的上下文怎么办：回退</h3>
+        <p>
+          真实文本里，总会有前 k 个 token 没在原句后面出现过（比如出现在文本结尾，或者自己拼出来的新组合）。
+          如果直接按 0 概率，鱼就会卡死。所以它会逐级缩短记忆：
+        </p>
+        <div class="formula">先查「前 k 个」→ 没结果就查「后 k−1 个」→ … → 最后退回「单个字出现的频率」</div>
+        <p>
+          这叫 backoff（回退）。页面里的查找函数就是 <code>for len = k … 1</code>，实在没有才用单字频率兜底。
+          正式的语言模型还会用更复杂的平滑方法（给没见过的组合分一点概率），这里用的是最朴素的做法，
+          好处是你按一下就能看懂。
+        </p>
+
+        <h3>5. 生成：不是选最大的，是抽签</h3>
+        <p>
+          拿到“猫后面接什么”的分布后，鱼不一定会选最多的那个。它做的是一个抽签：
+          把 66.7% 和 33.3% 画成一个转盘，随机数落在哪就选哪个。这样每次说出来的话会有变化，
+          而不是永远复读同一个版本。
+        </p>
+        <div class="formula">r = random(0, 1); 按累计概率走：r ≤ 66.7% →「爱」；否则 →「吃」</div>
+        <p>
+          选出下一个 token 后，把它接到上下文后面，再把最老的挤掉，窗口往前滑一格。以 k=3 为例：
+        </p>
+        <div class="token-strip" aria-hidden="true">
+          <span>住</span><span>着</span><span class="ctx">一</span><span class="ctx">只</span><span class="ctx">橘</span><span class="pick">猫</span>
+        </div>
+        <div class="token-strip" aria-hidden="true">
+          <span>着</span><span class="ctx">只</span><span class="ctx">橘</span><span class="ctx">猫</span><span class="pick">?</span>
+        </div>
+        <p>
+          看前 k 个 → 算出分布 → 抽一个 → 窗口后移 → 重复。页面默认会说 80 步，
+          每一步都一样，只是这个循环跑了 80 次。
+        </p>
+
+        <h3>6. 温度：让概率变尖或变平</h3>
+        <p>
+          温度 T 不改变“有哪些候选”，只改变它们的概率。页面里用的是这个公式：
+        </p>
+        <div class="formula">w<sub>i</sub> = (c<sub>i</sub> / c<sub>max</sub>)<sup>1/T</sup>，再归一化 P<sub>i</sub> = w<sub>i</sub> / Σ<sub>j</sub> w<sub>j</sub></div>
+        <p>
+          当 T=1 时，它正好等于原始次数比例；T 小于 1 时，高次数的候选变得更突出（T→0 就只选最常见的那个）；
+          T 大于 1 时，分布被压平，冷门的字也有机会冒出来。候选次数为 3、2、1 时，不同温度下的效果是：
+        </p>
+        <div class="scroll-x">
+          <table class="matrix">
+            <thead><tr><th>温度 T</th><th>次数 3 的字</th><th>次数 2 的字</th><th>次数 1 的字</th></tr></thead>
+            <tbody>
+              <tr><td>0.2</td><td>88.0%</td><td>11.6%</td><td>0.4%</td></tr>
+              <tr><td>0.5</td><td>64.3%</td><td>28.6%</td><td>7.1%</td></tr>
+              <tr><td>1.0</td><td>50.0%</td><td>33.3%</td><td>16.7%</td></tr>
+              <tr><td>2.0</td><td>41.8%</td><td>34.1%</td><td>24.1%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          真正的 LLM 里也是同一个思路（把 logits 除以 T 再做 softmax），只是它的“次数”换成了神经网络输出的分数。
+        </p>
+
+        <h3>7. 为什么记忆一长就开始背课文</h3>
+        <p>
+          假设某个 5 字片段在整个语料里只出现了一次，它的账本里就只有一种后继，概率 100%。
+          这时候鱼没有选择，只能一个字一个字地把原文抄下去——这就是 k=5 时的“复读机”现象。
+          语料越大，同样的上下文出现得越多，账本里才有多个候选可以抽，文本才会从“背”变成“拼”。
+          从模型角度说，这是典型的过拟合：模型把训练文本的细节全记住了，但没学到能泛化的规律。
+        </p>
+
+        <h3>8. 它和大模型共享什么、差在哪里</h3>
+        <p>
+          共享的是最核心的任务设定：<b>都是预测下一个 token</b>，输出都是概率分布，都可以按温度采样。
+          区别在于“怎么得到这个分布”：
+        </p>
+        <div class="scroll-x">
+          <table class="matrix">
+            <thead><tr><th>对比</th><th>这条鱼</th><th>大语言模型</th></tr></thead>
+            <tbody>
+              <tr><td style="text-align:left">表示</td><td style="text-align:left">离散的 token 编号</td><td style="text-align:left">连续的向量表示</td></tr>
+              <tr><td style="text-align:left">上下文</td><td style="text-align:left">固定前 k 个</td><td style="text-align:left">注意力看整段（可很长）</td></tr>
+              <tr><td style="text-align:left">泛化</td><td style="text-align:left">没见过的组合只能回退</td><td style="text-align:left">从参数里学到的模式推断</td></tr>
+              <tr><td style="text-align:left">训练</td><td style="text-align:left">数一遍次数</td><td style="text-align:left">梯度下降迭代很多遍</td></tr>
+              <tr><td style="text-align:left">成本</td><td style="text-align:left">表的大小随语料线性增长</td><td style="text-align:left">参数量固定，语料再多也塞进参数</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          它们也有共同的毛病：都只是根据统计规律生成看起来合理的文本，都没有“知道自己在说什么”。
+          鱼会说“猫在天上飞”，大模型也会一本正经地胡说。区别只是大模型配合上下文和规模之后，
+          胡说八道的门槛更高，也更难被抓到。
+        </p>
+
+        <h3>9. 进阶：怎么衡量它“说得好不好”</h3>
+        <p>
+          可以拿一段鱼没见过的文本，算它每一步给正确字分配的概率。每一步的“惊讶程度”是负对数概率，
+          平均之后叫交叉熵；把它指数化就是困惑度（perplexity）：
+        </p>
+        <div class="formula">交叉熵 = −(1/N) Σ ln P(w_t | 前文)<br>困惑度 = e<sup>交叉熵</sup></div>
+        <p>
+          可以把它理解成：每一步平均要在多少个候选之间犹豫。困惑度 10 大约相当于每步有 10 个差不多的选择，越小越好。
+          但要注意：在训练文本上算出的困惑度会低得不真实（因为它背下来了），真正有意义的评测要用没见过的文本。
+          这也是为什么这条鱼在训练集上看起来能“完美预测”，换个话题就原形毕露。
+        </p>
+
+        <h3>10. 几个词</h3>
+        <dl class="gloss">
+          <dt>token</dt><dd>文本被切开后的小单位。中文按字、英文按词、标点单独一个。</dd>
+          <dt>上下文</dt><dd>用来预测下一个 token 的前 k 个 token。</dd>
+          <dt>n-gram</dt><dd>连续的 n 个 token 的片段。上下文长 k 时，模型看的是 (k+1)-gram。</dd>
+          <dt>条件概率</dt><dd>在给定前文的情况下，下一个 token 出现的概率。</dd>
+          <dt>回退（backoff）</dt><dd>长上下文没查到就退到短上下文去查。</dd>
+          <dt>温度</dt><dd>控制概率分布尖不尖：小温度偏好高概率，大温度更随机。</dd>
+          <dt>困惑度</dt><dd>模型预测一个 token 时的平均不确定性，指数化后的交叉熵。</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ 代码 ============ -->
+    <section class="wrap section">
+      <div class="eyebrow reveal">04.2 / 实现</div>
+      <h2 class="reveal">想看代码的话，在这里</h2>
+      <p class="lead reveal">
+        原理就在上面。这里只是把同样的几行变成可以运行的样子，整个模型跑在 <code class="mono small">assets/js/markov.js</code> 里。
+      </p>
+
+      <div class="code-wrap reveal" style="margin-top:1.2rem">
+        <div class="code-tabs" role="tablist">
+          <button class="code-tab" role="tab" data-code="learn" aria-selected="true">学：数数</button>
+          <button class="code-tab" role="tab" data-code="speak">说：抽签</button>
+          <button class="code-tab" role="tab" data-code="temp">温度</button>
+        </div>
+        <pre class="code-body" id="codeBody"></pre>
+      </div>
+
+      <details class="fold reveal" style="margin-top:1rem">
+        <summary>为什么记忆开大了它会照抄原文？</summary>
+        <p class="small">
+          因为你的样本文本大部分片段只出现过一次。k=5 时，前 5 个字几乎可以唯一定位到原文的某个位置，
+          后面只有一个字可接——概率分布退化成 100% 选那一个，它就成了复读机。
+          训练语料越大，重复的前文越多，“照抄”才会变成“组合”。
+        </p>
+      </details>
+
+      <details class="fold reveal" style="margin-top:.6rem">
+        <summary>“温度”其实改了什么？</summary>
+        <p class="small">
+          不管温度怎么变，候选还是那些、顺序也没变，变的只是概率的“尖锐程度”。
+          页面里的实现是把每个候选的次数开 1/T 次方再归一化：T 小，常见字更常见；T 大，概率被压平。
+        </p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>别往下翻了，你已经发现了最底下的我了哦~</div>
+      <div><a href="agents.html">Agents</a> · <a href="mlp.html">MLP Lab</a> · <a href="game.html">博弈 AI</a> · <a href="fish.html">马尔可夫鱼</a></div>
+    </div>
+  </footer>
+
+  <script src="assets/js/site.js"></script>
+  <script src="assets/js/markov.js"></script>
+  <script src="assets/js/fish.js"></script>
+</body>
+</html>
