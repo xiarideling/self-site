@@ -12,6 +12,7 @@ site/
 ├── agents.html             01 · 试用过的 Agent
 ├── mlp.html                02 · MLP 实验室
 ├── game.html               03 · 博弈 AI
+├── fish.html               04 · 马尔可夫鱼
 ├── 404.html                找不到页面时的兜底
 ├── assets/
 │   ├── favicon.svg
@@ -26,7 +27,9 @@ site/
 │       ├── handcalc.js     给猫开罐头 2→3→1 单样本手算
 │       ├── game-engine.js  井字棋 + 极小极大 / α-β 搜索
 │       ├── game-lab.js     棋盘对局、统计、两种算法对比
-│       └── game-tree.js    9 个叶子的示意树，逐帧演示剪枝
+│       ├── game-tree.js    9 个叶子的示意树，逐帧演示剪枝
+│       ├── markov.js       n-gram 语言模型：统计、采样、温度
+│       └── fish.js         鱼缸界面：喂文字、逐字生成、候选概率
 └── .nojekyll               让 GitHub Pages 跳过 Jekyll
 ```
 
@@ -101,6 +104,12 @@ MLP 页地址后面加 `#train`，打开时会先跑 700 步并继续训练，�
 
 想换棋盘大小或换成别的棋，改 `game-engine.js` 的 `LINES` 和 `winner()` 即可，
 `search()` 本身是通用的极小极大，不依赖井字棋。
+
+### 马尔可夫鱼页
+
+`assets/js/markov.js` 是纯 n-gram 引擎：中文按单字切、英文按单词切，`build(tokens, k)`
+建出「前 k 个 token → 下一个 token 次数」的表；`generate()` 按温度采样并返回每一步的候选分布。
+`fish.js` 顶部的 `SAMPLES` 数组是三段默认样例，改它或直接在页面里粘自己的文字都行。
 
 ## 本地预览
 
